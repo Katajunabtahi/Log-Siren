@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""
+log_monitor.py - LogSiren
+
+Analyserar en loggfil efter upprepade misslyckade inloggningsförsök
+inom ett tidsfönster, och slår larm om ett hot upptäcks.
+
+Förväntat loggformat per rad:
+    TIMESTAMP IP ANVÄNDARNAMN STATUS
+    Exempel: 2026-12-27 22:10:05 192.168.1.50 admin FAILED
+"""
+
+import argparse
+import sys
+from collections import defaultdict
+from datetime import datetime
+
+EXIT_OK_NO_ALERTS = 0
+EXIT_OK_ALERTS_FOUND = 1
+EXIT_INVALID_ARGS = 2  # argparse's egen standard vid felaktiga flaggor
+EXIT_FILE_NOT_FOUND = 3
+EXIT_PERMISSION_DENIED = 4
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="LogSiren - upptäcker misstänkta inloggningsmönster i loggfiler."
+    )
+    parser.add_argument(
+        "-f", "--file", required=True,
+        help="Sökväg till loggfilen som ska analyseras"
+    )
+    parser.add_argument(
+        "-t", "--threshold", type=int, default=5,
+        help="Antal misslyckade försök som krävs för ett larm (standard: 5)"
+    )
+    parser.add_argument(
+        "-w", "--window", type=int, default=60,
+        help="Tidsfönster i sekunder att leta efter mönster inom (standard: 60)"
+    )
+    parser.add_argument(
+        "-o", "--output",
+        help="Valfri sökväg att spara larmrapporten till"
+    )
+    return parser.parse_args()
+
+
+def parse_log_line(line):
+    """
+    Tolkar en loggrad i formatet: TIMESTAMP IP ANVÄNDARNAMN STATUS
+    Returnerar (datetime, ip, username, status), eller None om raden
+    inte går att tolka (t.ex. felaktigt format).
+    """
+    parts = line.strip().split()
+    if len(parts) != 5:
+        return None
+    try:
+        timestamp = datetime.strptime(f"{parts[0]} {parts[1]}", "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return None
+    ip, username, status = parts[2], parts[3], parts[4]
+    return timestamp, ip, username, status
+
+
+def read_log_lines(filepath):
+    valid_entries = []
+    skipped = 0
+    with open(filepath, "r") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            entry = parse_log_line(line)
+            if entry is None:
+                skipped += 1
+                continue
+            valid_entries.append(entry)
+    return valid_entries, skipped
+
+
+def detect_brute_force(entries, threshold, window):
+    """
+    Går igenom alla FAILED-poster i kronologisk ordning per IP-adress.
+    Om `threshold` eller fler misslyckade försök sker inom `window`
+    sekunder från samma IP, skapas ett larm. Räknaren nollställs efter
+    varje larm för att undvika att samma pågående attack larmar om
+    och om igen.
+    """
+    alerts = []
+    failed_attempts = defaultdict(list)  # ip -> [(timestamp, username), ...]
+
+    for timestamp, ip, username, status in sorted(entries, key=lambda e: e[0]):
+        if status != "FAILED":
+            continue
+
+        failed_attempts[ip].append((timestamp, username))
+        failed_attempts[ip] = [
+            (t, u) for (t, u) in failed_attempts[ip]
+            if (timestamp - t).total_seconds() <= window
+        ]
+
+        if len(failed_attempts[ip]) >= threshold:
+            alerts.append({
+                "ip": ip,
+                "count": len(failed_attempts[ip]),
+                "first_attempt": failed_attempts[ip][0][0],
+                "last_attempt": timestamp,
+                "usernames": sorted(set(u for _, u in failed_attempts[ip])),
+            })
+            failed_attempts[ip] = []
+
+    return alerts
+
+
+def format_alert(alert):
+    return (
+        f"[!!!] LARM: {alert['count']} misslyckade inloggningsförsök från {alert['ip']} "
+        f"mellan {alert['first_attempt']} och {alert['last_attempt']} "
+        f"(användarnamn: {', '.join(alert['usernames'])})"
+    )
+
+
+def main():
+    args = parse_args()
+
+    try:
+        entries, skipped = read_log_lines(args.file)
+    except FileNotFoundError:
+        print(f"[!] Hittar inte filen: {args.file}")
+        sys.exit(EXIT_FILE_NOT_FOUND)
+    except PermissionError:
+        print(f"[!] Saknar behörighet att läsa filen: {args.file}")
+        sys.exit(EXIT_PERMISSION_DENIED)
+
+    print(f"[*] Analyserade {len(entries)} giltiga rader ({skipped} rader hoppades över).")
+
+    alerts = detect_brute_force(entries, args.threshold, args.window)
+
+    if not alerts:
+        print("[OK] Inga misstänkta mönster upptäcktes.")
+        sys.exit(EXIT_OK_NO_ALERTS)
+
+    report_lines = [format_alert(a) for a in alerts]
+    for line in report_lines:
+        print(line)
+
+    if args.output:
+        with open(args.output, "w") as f:
+            f.write("\n".join(report_lines) + "\n")
+        print(f"[*] Larmrapport sparad till: {args.output}")
+
+    sys.exit(EXIT_OK_ALERTS_FOUND)
+
+
+if __name__ == "__main__":
+    main()
