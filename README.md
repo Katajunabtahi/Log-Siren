@@ -58,6 +58,7 @@ chmod +x log_monitor.py generate_logs.py
 | `-w`, `--window` | Tidsfönster i sekunder att leta mönster inom | 60 |
 | `-o`, `--output` | Valfri sökväg att spara larmrapporten till | - |
 | `--format` | Utdataformat: `text` eller `json` | text |
+| `--version` | Visa scriptets version och avsluta | - |
 
 `--threshold` och `--window` måste vara positiva heltal (minst 1), annars avslutas scriptet med exit-kod 2.
 

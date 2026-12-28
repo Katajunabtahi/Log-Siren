@@ -22,10 +22,16 @@ EXIT_INVALID_ARGS = 2  # argparse's egen standard vid felaktiga flaggor
 EXIT_FILE_NOT_FOUND = 3
 EXIT_PERMISSION_DENIED = 4
 
+VERSION = "1.0.0"
+
 
 def parse_args():
     parser = argparse.ArgumentParser(
         description="LogSiren - upptäcker misstänkta inloggningsmönster i loggfiler."
+    )
+    parser.add_argument(
+        "--version", action="version", version=f"log_monitor.py {VERSION}",
+        help="Visa scriptets version och avsluta"
     )
     parser.add_argument(
         "-f", "--file", required=True,
