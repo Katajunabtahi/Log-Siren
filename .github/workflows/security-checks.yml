@@ -1,0 +1,37 @@
+name: Security Checks
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  security-checks:
+    name: Security Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install security tools
+        run: |
+          pip install bandit pip-audit
+
+      - name: Run Bandit (statisk säkerhetsanalys av koden)
+        run: |
+          bandit -r . -x ./.git
+
+      - name: Run pip-audit (sårbarheter i beroenden)
+        run: |
+          pip-audit
+
+      - name: Run Gitleaks (skanna efter läckta hemligheter)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
