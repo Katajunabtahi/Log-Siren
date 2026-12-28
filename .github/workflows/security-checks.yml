@@ -27,9 +27,9 @@ jobs:
         run: |
           bandit -r . -x ./.git
 
-      - name: Run pip-audit (sårbarheter i beroenden)
+      - name: Run pip-audit (sårbarheter i projektets egna beroenden)
         run: |
-          pip-audit
+          pip-audit -r requirements.txt
 
       - name: Run Gitleaks (skanna efter läckta hemligheter)
         uses: gitleaks/gitleaks-action@v2

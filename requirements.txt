@@ -1,0 +1,5 @@
+# LogSiren har inga externa beroenden - körs med endast Pythons
+# standardbibliotek. Filen finns för att avgränsa pip-audits
+# sårbarhetskontroll till projektets egna beroenden, istället för
+# att skanna hela CI-miljöns paket (t.ex. setuptools som följer
+# med Python-installationen och inte är ett valt beroende).
