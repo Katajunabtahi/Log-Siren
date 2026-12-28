@@ -1,2 +1,71 @@
-# Log-Siren
-Log-siren är ett python baserat loggövervakningsverktyg som upptäcker misstänkta inloggningsmönster och slår larm i realtid.  Ett exempel på ett misstänkt inloggningsmönster är om någon upprepade gånger misslyckad att logga in.
+# LogSiren
+
+LogSiren är ett Python-baserat loggövervakningsverktyg som upptäcker misstänkta inloggningsmönster, t.ex. upprepade misslyckade inloggningsförsök, och slår larm i realtid.
+
+## Syfte och mål
+
+Projektet är inspirerat av mitt tidigare arbete inom trafikledning på SL, där realtidsövervakning och larmhantering var en central del av arbetet. Målet med LogSiren är att bygga ett enkelt men robust verktyg som automatiskt kan upptäcka ett vanligt angreppsmönster - brute-force-attacker mot inloggningar - genom att analysera loggfiler och slå larm när ett misstänkt mönster uppstår inom ett tidsfönster.
+
+## Flödesschema
+
+```mermaid
+flowchart TD
+    A[Läs loggfil rad för rad] --> B{Giltig rad?}
+    B -- Nej --> C[Hoppa över rad]
+    B -- Ja --> D{Status = FAILED?}
+    D -- Nej --> E[Gå till nästa rad]
+    D -- Ja --> F[Lägg till försök i IP:ns tidsfönster]
+    F --> G{Antal försök över gränsvärde?}
+    G -- Nej --> E
+    G -- Ja --> H[Skapa larm]
+    H --> I[Nollställ räknare för den IP:n]
+    I --> E
+    E --> J{Fler rader kvar?}
+    J -- Ja --> B
+    J -- Nej --> K[Skriv ut / spara larmrapport]
+```
+
+## Systemkrav, installation och användning
+
+**Krav:** Python 3.x (inga externa bibliotek krävs, endast standardbiblioteket)
+
+**Installation:**
+```bash
+git clone https://github.com/Katajunabtahi/Log-Siren.git
+cd Log-Siren
+chmod +x log_monitor.py generate_logs.py
+```
+
+**Användning:**
+```bash
+# Generera en testloggfil med normal trafik + en simulerad attack
+./generate_logs.py -o sample.log
+
+# Analysera loggfilen
+./log_monitor.py -f sample.log
+
+# Spara larmrapporten till en fil
+./log_monitor.py -f sample.log -o alert-report.txt
+```
+
+## Flaggförklaringar
+
+**log_monitor.py**
+| Flagga | Beskrivning | Standardvärde |
+|---|---|---|
+| `-f`, `--file` | Sökväg till loggfilen som ska analyseras (obligatorisk) | - |
+| `-t`, `--threshold` | Antal misslyckade försök som krävs för ett larm | 5 |
+| `-w`, `--window` | Tidsfönster i sekunder att leta mönster inom | 60 |
+| `-o`, `--output` | Valfri sökväg att spara larmrapporten till | - |
+
+**generate_logs.py**
+| Flagga | Beskrivning | Standardvärde |
+|---|---|---|
+| `-o`, `--output` | Sökväg att spara den genererade loggfilen till | sample.log |
+| `-n`, `--normal-count` | Antal normala loggrader att generera | 30 |
+| `-a`, `--attack-attempts` | Antal misslyckade försök i den simulerade attacken | 8 |
+| `--attacker-ip` | IP-adress som används för attacken | 203.0.113.42 |
+
+## Skärmdump
+
+*(Skärmdump läggs till här - se nedan)*
