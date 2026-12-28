@@ -11,6 +11,7 @@ Förväntat loggformat per rad:
 """
 
 import argparse
+import json
 import sys
 from collections import defaultdict
 from datetime import datetime
@@ -41,6 +42,10 @@ def parse_args():
     parser.add_argument(
         "-o", "--output",
         help="Valfri sökväg att spara larmrapporten till"
+    )
+    parser.add_argument(
+        "--format", choices=["text", "json"], default="text",
+        help="Utdataformat: text (standard) eller json"
     )
     return parser.parse_args()
 
@@ -132,6 +137,17 @@ def format_alert(alert):
     )
 
 
+def alert_to_json(alert):
+    """Gör ett larm om till ett JSON-serialiserbart dict (datetime -> sträng)."""
+    return {
+        "ip": alert["ip"],
+        "count": alert["count"],
+        "first_attempt": alert["first_attempt"].strftime("%Y-%m-%d %H:%M:%S"),
+        "last_attempt": alert["last_attempt"].strftime("%Y-%m-%d %H:%M:%S"),
+        "usernames": alert["usernames"],
+    }
+
+
 def main():
     args = parse_args()
     validate_args(args)
@@ -145,9 +161,20 @@ def main():
         print(f"[!] Saknar behörighet att läsa filen: {args.file}")
         sys.exit(EXIT_PERMISSION_DENIED)
 
-    print(f"[*] Analyserade {len(entries)} giltiga rader ({skipped} rader hoppades över).")
+    if args.format == "text":
+        print(f"[*] Analyserade {len(entries)} giltiga rader ({skipped} rader hoppades över).")
 
     alerts = detect_brute_force(entries, args.threshold, args.window)
+
+    if args.format == "json":
+        # Inget annat skrivs till stdout i json-läge, så utdatan går att
+        # mata vidare till andra verktyg (t.ex. med en pipe).
+        payload = json.dumps([alert_to_json(a) for a in alerts], indent=2, ensure_ascii=False)
+        print(payload)
+        if args.output:
+            with open(args.output, "w") as f:
+                f.write(payload + "\n")
+        sys.exit(EXIT_OK_ALERTS_FOUND if alerts else EXIT_OK_NO_ALERTS)
 
     if not alerts:
         print("[OK] Inga misstänkta mönster upptäcktes.")
