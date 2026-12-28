@@ -45,6 +45,19 @@ def parse_args():
     return parser.parse_args()
 
 
+def validate_args(args):
+    """
+    Kontrollerar att threshold och window är minst 1. Skriver annars ett
+    felmeddelande och avslutar med EXIT_INVALID_ARGS.
+    """
+    if args.threshold < 1:
+        print("[!] --threshold måste vara minst 1")
+        sys.exit(EXIT_INVALID_ARGS)
+    if args.window < 1:
+        print("[!] --window måste vara minst 1")
+        sys.exit(EXIT_INVALID_ARGS)
+
+
 def parse_log_line(line):
     """
     Tolkar en loggrad i formatet: TIMESTAMP IP ANVÄNDARNAMN STATUS
@@ -121,6 +134,7 @@ def format_alert(alert):
 
 def main():
     args = parse_args()
+    validate_args(args)
 
     try:
         entries, skipped = read_log_lines(args.file)
