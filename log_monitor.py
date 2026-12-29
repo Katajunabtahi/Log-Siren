@@ -21,8 +21,26 @@ EXIT_OK_ALERTS_FOUND = 1
 EXIT_INVALID_ARGS = 2  # argparse's egen standard vid felaktiga flaggor
 EXIT_FILE_NOT_FOUND = 3
 EXIT_PERMISSION_DENIED = 4
+EXIT_UNSUPPORTED_ENVIRONMENT = 5
 
 VERSION = "1.0.0"
+
+
+MIN_PYTHON = (3, 8)
+
+
+def check_environment():
+    """
+    Verifierar att scriptet körs i en miljö som stöds, dvs. med en
+    tillräckligt ny Python-version. Avslutar kontrollerat med ett tydligt
+    felmeddelande istället för att riskera en okontrollerad krasch med
+    ett kryptiskt syntaxfel på en för gammal Python-version.
+    """
+    if sys.version_info < MIN_PYTHON:
+        current = f"{sys.version_info.major}.{sys.version_info.minor}"
+        required = f"{MIN_PYTHON[0]}.{MIN_PYTHON[1]}"
+        print(f"[!] LogSiren kräver Python {required} eller senare (du kör {current}).")
+        sys.exit(EXIT_UNSUPPORTED_ENVIRONMENT)
 
 
 def parse_args():
@@ -155,6 +173,7 @@ def alert_to_json(alert):
 
 
 def main():
+    check_environment()
     args = parse_args()
     validate_args(args)
 

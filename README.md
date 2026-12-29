@@ -27,7 +27,7 @@ flowchart TD
 
 ## Systemkrav, installation och användning
 
-**Krav:** Python 3.x (inga externa bibliotek krävs, endast standardbiblioteket)
+**Krav:** Python 3.8 eller senare (inga externa bibliotek krävs, endast standardbiblioteket)
 
 **Installation:**
 ```bash
