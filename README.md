@@ -102,6 +102,8 @@ Vägleder AI-agenter vid analys av loggar och säkerhetslarm. Hjälper agenten a
 
 Vägleder AI-agenter vid skapande av tydliga commit-meddelanden enligt Conventional Commits. Innehåller instruktioner om format, språk och mänskligt godkännande.
 
+Ett praktiskt test av skillen finns dokumenterat i [docs/agent-skill-tests/commit-message-test.md](docs/agent-skill-tests/commit-message-test.md).
+
 Användning och verifiering
 
 Skills fungerar som instruktioner för att göra AI-agenters arbete mer konsekvent och granskningsbart. Resultatet verifieras genom kodgranskning, relevanta tester och kontroll av commit-meddelanden.
