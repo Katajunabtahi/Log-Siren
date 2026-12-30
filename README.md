@@ -72,4 +72,6 @@ chmod +x log_monitor.py generate_logs.py
 
 ## Skärmdump
 
+Här visas LogSiren när programmet körs i Kali Linux.
+
 ![LogSiren när det körs](screenshot.png)
