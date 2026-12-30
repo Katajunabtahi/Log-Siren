@@ -24,7 +24,7 @@ Detta säkerställer att jag förstår och själv kan förklara varje del av kod
 ## Riktlinjer för framtida AI-agenter som bidrar till detta repo
 
 - Följ befintlig kodstil (PEP 8, docstrings skrivna på svenska i detta projekt)
-- Bibehåll de definierade exit-koderna i log_monitor.py (0-4) - ändra inte deras betydelse
+- Bibehåll de definierade exit-koderna i log_monitor.py (0-6) - ändra inte deras betydelse
 - Verifiera manuellt att ändringar fungerar innan en PR öppnas
 - Skriv tydliga commit-meddelanden på svenska, i linje med övriga commits i repot
 - Dokumentera nya flaggor i README.md:s flaggförklaringstabell

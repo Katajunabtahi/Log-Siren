@@ -1,6 +1,6 @@
 # LogSiren
 
-LogSiren är ett Python-baserat loggövervakningsverktyg som upptäcker misstänkta inloggningsmönster, t.ex. upprepade misslyckade inloggningsförsök, och slår larm i realtid.
+LogSiren är ett Python-baserat loggövervakningsverktyg som analyserar loggfiler och upptäcker misstänkta inloggningsmönster, till exempel upprepade misslyckade inloggningsförsök (brute-force-attacker). När ett misstänkt mönster upptäcks genereras ett larm.
 
 ## Syfte och mål
 
@@ -75,3 +75,15 @@ chmod +x log_monitor.py generate_logs.py
 Här visas LogSiren när programmet körs i Kali Linux.
 
 ![LogSiren när det körs](screenshot.png)
+
+## Exitkoder
+
+| Kod | Betydelse |
+|---|---|
+| 0 | Analysen genomfördes utan larm |
+| 1 | Misstänkta inloggningsmönster upptäcktes |
+| 2 | Ogiltiga argument |
+| 3 | Loggfilen kunde inte hittas |
+| 4 | Behörighet saknas |
+| 5 | Miljön stöds inte |
+| 6 | Fel vid filhantering |
