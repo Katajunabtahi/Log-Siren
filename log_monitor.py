@@ -12,6 +12,7 @@ Förväntat loggformat per rad:
 
 import argparse
 import json
+import platform
 import sys
 from collections import defaultdict
 from datetime import datetime
@@ -22,6 +23,7 @@ EXIT_INVALID_ARGS = 2  # argparse's egen standard vid felaktiga flaggor
 EXIT_FILE_NOT_FOUND = 3
 EXIT_PERMISSION_DENIED = 4
 EXIT_UNSUPPORTED_ENVIRONMENT = 5
+EXIT_IO_ERROR = 6
 
 VERSION = "1.0.0"
 
@@ -36,6 +38,10 @@ def check_environment():
     felmeddelande istället för att riskera en okontrollerad krasch med
     ett kryptiskt syntaxfel på en för gammal Python-version.
     """
+    if platform.system() != "Linux":
+        print("[!] LogSiren stöder för närvarande endast Linux (t.ex. Kali Linux).")
+        sys.exit(EXIT_UNSUPPORTED_ENVIRONMENT)
+
     if sys.version_info < MIN_PYTHON:
         current = f"{sys.version_info.major}.{sys.version_info.minor}"
         required = f"{MIN_PYTHON[0]}.{MIN_PYTHON[1]}"
@@ -172,6 +178,38 @@ def alert_to_json(alert):
     }
 
 
+def write_report(filepath, content):
+    """Sparar rapporten och hanterar fil- och behörighetsfel."""
+    try:
+        with open(filepath, "w", encoding="utf-8") as f:
+            f.write(content)
+    except PermissionError:
+        print(f"[!] Saknar behörighet att skriva rapporten: {filepath}", file=sys.stderr)
+        sys.exit(EXIT_PERMISSION_DENIED)
+    except (IsADirectoryError, OSError) as error:
+        print(f"[!] Kunde inte spara rapporten {filepath}: {error}", file=sys.stderr)
+        sys.exit(EXIT_IO_ERROR)
+
+
+def write_report(filepath, content):
+    """Sparar rapporten och hanterar skrivfel."""
+    try:
+        with open(filepath, "w", encoding="utf-8") as f:
+            f.write(content)
+    except PermissionError:
+        print(
+            f"[!] Saknar behörighet att skriva rapporten: {filepath}",
+            file=sys.stderr
+        )
+        sys.exit(EXIT_PERMISSION_DENIED)
+    except OSError as error:
+        print(
+            f"[!] Kunde inte spara rapporten {filepath}: {error}",
+            file=sys.stderr
+        )
+        sys.exit(EXIT_IO_ERROR)
+
+
 def main():
     check_environment()
     args = parse_args()
@@ -197,8 +235,7 @@ def main():
         payload = json.dumps([alert_to_json(a) for a in alerts], indent=2, ensure_ascii=False)
         print(payload)
         if args.output:
-            with open(args.output, "w") as f:
-                f.write(payload + "\n")
+            write_report(args.output, payload + "\n")
         sys.exit(EXIT_OK_ALERTS_FOUND if alerts else EXIT_OK_NO_ALERTS)
 
     if not alerts:
@@ -210,8 +247,7 @@ def main():
         print(line)
 
     if args.output:
-        with open(args.output, "w") as f:
-            f.write("\n".join(report_lines) + "\n")
+        write_report(args.output, "\n".join(report_lines) + "\n")
         print(f"[*] Larmrapport sparad till: {args.output}")
 
     sys.exit(EXIT_OK_ALERTS_FOUND)
