@@ -89,3 +89,21 @@ Här visas LogSiren när programmet körs i Kali Linux.
 | 4 | Behörighet saknas |
 | 5 | Miljön stöds inte |
 | 6 | Fel vid filhantering (t.ex. mapp som loggfil eller rapport som inte kan sparas) |
+
+Agent Skills
+
+Projektet innehåller två återanvändbara Agent Skills i katalogen skills/.
+
+1. log-triage
+
+Vägleder AI-agenter vid analys av loggar och säkerhetslarm. Hjälper agenten att bedöma allvarlighetsgrad, identifiera misstänkta inloggningsmönster och föreslå lämpliga åtgärder.
+
+2. commit-message
+
+Vägleder AI-agenter vid skapande av tydliga commit-meddelanden enligt Conventional Commits. Innehåller instruktioner om format, språk och mänskligt godkännande.
+
+Användning och verifiering
+
+Skills fungerar som instruktioner för att göra AI-agenters arbete mer konsekvent och granskningsbart. Resultatet verifieras genom kodgranskning, relevanta tester och kontroll av commit-meddelanden.
+
+I PR #13 dokumenterades i efterhand hur dessa skills relaterar till arbetet. Det finns ingen bekräftelse på att OpenHands använde dem under själva implementationen.
