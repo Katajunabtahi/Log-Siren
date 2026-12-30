@@ -109,3 +109,7 @@ Användning och verifiering
 Skills fungerar som instruktioner för att göra AI-agenters arbete mer konsekvent och granskningsbart. Resultatet verifieras genom kodgranskning, relevanta tester och kontroll av commit-meddelanden.
 
 I PR #13 dokumenterades i efterhand hur dessa skills relaterar till arbetet. Det finns ingen bekräftelse på att OpenHands använde dem under själva implementationen.
+
+Praktiskt test
+
+Ett praktiskt test av `log-triage` finns i [docs/agent-skill-tests/log-triage-test.md](docs/agent-skill-tests/log-triage-test.md). Testet är fiktivt och beskriver hur skillens arbetsflöde följdes på ett simulerat brute-force-larm, vilka testresultat `log_monitor.py` gav och tre detektionsluckor som identifierades.
