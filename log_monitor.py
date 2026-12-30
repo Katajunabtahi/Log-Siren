@@ -113,7 +113,9 @@ def parse_log_line(line):
 def read_log_lines(filepath):
     valid_entries = []
     skipped = 0
-    with open(filepath, "r") as f:
+    # errors="replace" gör att ett enstaka tecken i fel kodning inte
+    # avbryter hela analysen.
+    with open(filepath, "r", encoding="utf-8", errors="replace") as f:
         for line in f:
             if not line.strip():
                 continue
@@ -179,19 +181,6 @@ def alert_to_json(alert):
 
 
 def write_report(filepath, content):
-    """Sparar rapporten och hanterar fil- och behörighetsfel."""
-    try:
-        with open(filepath, "w", encoding="utf-8") as f:
-            f.write(content)
-    except PermissionError:
-        print(f"[!] Saknar behörighet att skriva rapporten: {filepath}", file=sys.stderr)
-        sys.exit(EXIT_PERMISSION_DENIED)
-    except (IsADirectoryError, OSError) as error:
-        print(f"[!] Kunde inte spara rapporten {filepath}: {error}", file=sys.stderr)
-        sys.exit(EXIT_IO_ERROR)
-
-
-def write_report(filepath, content):
     """Sparar rapporten och hanterar skrivfel."""
     try:
         with open(filepath, "w", encoding="utf-8") as f:
@@ -223,6 +212,12 @@ def main():
     except PermissionError:
         print(f"[!] Saknar behörighet att läsa filen: {args.file}")
         sys.exit(EXIT_PERMISSION_DENIED)
+    except IsADirectoryError:
+        print(f"[!] {args.file} är en mapp, inte en loggfil.")
+        sys.exit(EXIT_IO_ERROR)
+    except OSError as error:
+        print(f"[!] Kunde inte läsa filen {args.file}: {error}")
+        sys.exit(EXIT_IO_ERROR)
 
     if args.format == "text":
         print(f"[*] Analyserade {len(entries)} giltiga rader ({skipped} rader hoppades över).")

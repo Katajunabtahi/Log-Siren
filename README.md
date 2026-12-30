@@ -48,6 +48,8 @@ chmod +x log_monitor.py generate_logs.py
 ./log_monitor.py -f sample.log -o alert-report.txt
 ```
 
+Loggfilen läses som UTF-8. Tecken som inte kan tolkas ersätts, så att enstaka tecken i en annan kodning inte avbryter analysen. Om `--file` pekar på en mapp, eller om rapporten inte kan sparas (t.ex. när mappen i `--output` saknas), avslutas scriptet med ett tydligt felmeddelande och exit-kod 6 i stället för en traceback.
+
 ## Flaggförklaringar
 
 **log_monitor.py**
@@ -86,4 +88,4 @@ Här visas LogSiren när programmet körs i Kali Linux.
 | 3 | Loggfilen kunde inte hittas |
 | 4 | Behörighet saknas |
 | 5 | Miljön stöds inte |
-| 6 | Fel vid filhantering |
+| 6 | Fel vid filhantering (t.ex. mapp som loggfil eller rapport som inte kan sparas) |
