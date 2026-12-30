@@ -69,7 +69,3 @@ chmod +x log_monitor.py generate_logs.py
 | `-n`, `--normal-count` | Antal normala loggrader att generera | 30 |
 | `-a`, `--attack-attempts` | Antal misslyckade försök i den simulerade attacken | 8 |
 | `--attacker-ip` | IP-adress som används för attacken | 203.0.113.42 |
-
-## Skärmdump
-
-*(Skärmdump läggs till här - se nedan)*
