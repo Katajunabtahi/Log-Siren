@@ -110,6 +110,10 @@ Skills fungerar som instruktioner för att göra AI-agenters arbete mer konsekve
 
 I PR #13 dokumenterades i efterhand hur dessa skills relaterar till arbetet. Det finns ingen bekräftelse på att OpenHands använde dem under själva implementationen.
 
+CI och säkerhetskontroller
+
+Repot kör GitHub Actions-arbetsflödet `Security Checks` vid push och pull request mot `main`. Arbetsflödet kör Bandit, pip-audit och Gitleaks. Historiken bakom de tre misslyckade körningarna och de efterföljande lyckade körningarna finns dokumenterad i [docs/ci-history.md](docs/ci-history.md).
+
 Praktiskt test
 
 Ett praktiskt test av `log-triage` finns i [docs/agent-skill-tests/log-triage-test.md](docs/agent-skill-tests/log-triage-test.md). Testet är fiktivt och beskriver hur skillens arbetsflöde följdes på ett simulerat brute-force-larm, vilka testresultat `log_monitor.py` gav och tre detektionsluckor som identifierades.
