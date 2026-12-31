@@ -36,6 +36,11 @@ körningarna:
 
 Alla tidsangivelser är UTC. Datainsamlingen gjordes 2026-12-31.
 
+> **Observera:** siffrorna i rapporten är en ögonblicksbild från datainsamlingen 2026-12-31.
+> Antalet körningar ökar över tid, eftersom arbetsflödet körs vid varje push och pull request
+> mot `main`. De tre misslyckade körningarna och de commits som åtgärdade dem ändras däremot
+> inte.
+
 ## De tre misslyckade körningarna
 
 | Körnings-ID | Datum (UTC) | Gren / commit | Misslyckat steg | Verifierad orsak |
